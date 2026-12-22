@@ -1,0 +1,290 @@
+// Code your design here
+module half_adder(
+    input a,
+    input b,
+    output sum,
+    output carry
+);
+
+assign sum = a ^ b;
+assign carry = a & b;
+
+endmodule
+
+
+
+// Code your testbench here
+// or browse Examples
+
+//testbench.sv
+`include "ha_interface.sv"
+`include "ha_transaction.sv"
+`include "ha_generator.sv"
+`include "ha_driver.sv"
+`include "ha_monitor.sv"
+`include "ha_scoreboard.sv"
+`include "ha_environment.sv"
+`include "ha_test.sv"
+
+module tb;
+
+    bit clk = 0;
+
+    always #5 clk = ~clk;
+
+    ha_if intf(clk);
+
+    half_adder dut(
+        .a(intf.a),
+        .b(intf.b),
+        .sum(intf.sum),
+        .carry(intf.carry)
+    );
+
+    test t1(intf);
+
+    initial begin
+
+        $dumpfile("half_adder.vcd");
+        $dumpvars(0, tb);
+
+    end
+
+endmodule
+
+
+//ha_interface.sv
+interface ha_if(input bit clk);
+
+    logic a;
+    logic b;
+    logic sum;
+    logic carry;
+
+endinterface
+
+
+//ha_transaction.sv
+class transaction;
+
+    rand bit a;
+    rand bit b;
+
+    logic sum;
+    logic carry;
+
+endclass
+
+
+
+//ha_generator
+class generator;
+
+    transaction tr;
+    mailbox #(transaction) gen2drv;
+
+    function new(mailbox #(transaction) gen2drv);
+
+        this.gen2drv = gen2drv;
+
+    endfunction
+
+    task run();
+
+        for(int i = 0; i < 4; i++) begin
+
+            tr = new();
+
+            tr.a = i[1];
+            tr.b = i[0];
+
+            gen2drv.put(tr);
+
+            $display("GEN: a=%b b=%b", tr.a, tr.b);
+
+        end
+
+    endtask
+
+endclass
+
+
+//ha_driver
+class driver;
+
+    transaction tr;
+    virtual ha_if vif;
+    mailbox #(transaction) gen2drv;
+
+    function new(virtual ha_if vif,
+                 mailbox #(transaction) gen2drv);
+
+        this.vif = vif;
+        this.gen2drv = gen2drv;
+
+    endfunction
+
+    task run();
+
+        repeat(4) begin
+
+            gen2drv.get(tr);
+
+            @(negedge vif.clk);
+
+            vif.a = tr.a;
+            vif.b = tr.b;
+
+            $display("DRV: a=%b b=%b", tr.a, tr.b);
+
+        end
+
+    endtask
+
+endclass
+
+//ha_monitor
+class monitor;
+
+    transaction tr;
+    virtual ha_if vif;
+    mailbox #(transaction) mon2scb;
+
+    function new(virtual ha_if vif,
+                 mailbox #(transaction) mon2scb);
+
+        this.vif = vif;
+        this.mon2scb = mon2scb;
+
+    endfunction
+
+    task run();
+
+        @(negedge vif.clk);
+
+        repeat(4) begin
+
+            @(posedge vif.clk);
+
+            tr = new();
+
+            tr.a = vif.a;
+            tr.b = vif.b;
+            tr.sum = vif.sum;
+            tr.carry = vif.carry;
+
+            mon2scb.put(tr);
+
+            $display("MON: a=%b b=%b sum=%b carry=%b",
+                      tr.a, tr.b, tr.sum, tr.carry);
+
+        end
+
+    endtask
+
+endclass
+
+
+//ha_scoreboard
+class scoreboard;
+
+    transaction tr;
+    mailbox #(transaction) mon2scb;
+
+    int pass_count = 0;
+    int fail_count = 0;
+
+    function new(mailbox #(transaction) mon2scb);
+
+        this.mon2scb = mon2scb;
+
+    endfunction
+
+    task run();
+
+        repeat(4) begin
+
+            mon2scb.get(tr);
+
+            if((tr.sum === (tr.a ^ tr.b)) &&
+               (tr.carry === (tr.a & tr.b))) begin
+
+                $display("SCB: PASS");
+                pass_count++;
+
+            end
+
+            else begin
+
+                $error("SCB: FAIL");
+                fail_count++;
+
+            end
+
+        end
+
+        $display("Passed = %0d", pass_count);
+        $display("Failed = %0d", fail_count);
+
+    endtask
+
+endclass
+
+//ha_environment.sv
+class environment;
+
+    generator gen;
+    driver drv;
+    monitor mon;
+    scoreboard scb;
+
+    mailbox #(transaction) gen2drv;
+    mailbox #(transaction) mon2scb;
+
+    function new(virtual ha_if vif);
+
+        gen2drv = new();
+        mon2scb = new();
+
+        gen = new(gen2drv);
+        drv = new(vif, gen2drv);
+        mon = new(vif, mon2scb);
+        scb = new(mon2scb);
+
+    endfunction
+
+    task run();
+
+        fork
+
+            gen.run();
+            drv.run();
+            mon.run();
+            scb.run();
+
+        join
+
+    endtask
+
+endclass
+
+//ha_test.sv
+program test(ha_if intf);
+
+    environment env;
+
+    initial begin
+
+        env = new(intf);
+
+        env.run();
+
+        #10;
+
+        $display("HALF ADDER TEST DONE");
+
+        $finish;
+
+    end
+
+endprogram
