@@ -1,33 +1,36 @@
-# SystemVerilog-Practice
-SystemVerilog practice codes covering fundamental concepts, OOP, constraints, assertions, functional coverage, and testbench development.
 
-This repository contains my SystemVerilog learning and practice codes as part of my journey in VLSI Design and Verification.
+# SystemVerilog Practice 🚀
 
-## Topics Covered
+Welcome to my SystemVerilog learning repository!
 
-- SystemVerilog Basics
-- Data Types and Operators
-- Arrays and Loops
-- Tasks and Functions
-- OOP Concepts
-- Classes and Objects
-- Inheritance and Polymorphism
-- Interfaces and Modports
-- Constraints and Randomization
-- Assertions (SVA)
-- Functional Coverage
-- Testbench Development
+This repository contains my practical SystemVerilog programs, written while learning RTL design and functional verification.
 
-## Tools Used
+## 📚 Topics Covered
+
+| No. | Topic | File |
+|---|---|---|
+| 01 | Data Types | `data_types.sv` |
+| 02 | Arrays | `arrays.sv` |
+| 03 | Operators | `operators.sv` |
+| 04 | Control Statements | `control_statements.sv` |
+| 05 | Loops | `loops.sv` |
+| 06 | Tasks and Functions | `tasks_functions.sv` |
+| 07 | Structures and Unions | `structures_unions.sv` |
+| 08 | OOP Concepts | `oops.sv` |
+| 09 | Classes and Objects | `classes_objects.sv` |
+| 10 | Inheritance | `inheritance.sv` |
+| 11 | Polymorphism | `polymorphism.sv` |
+| 12 | Interfaces | `interfaces.sv` |
+
+## 🎯 Goal
+
+To strengthen my SystemVerilog programming and functional verification skills.
+
+## 🛠️ Tools
 
 - EDA Playground
-- SystemVerilog
-- QuestaSim / ModelSim (where available)
-
-## Purpose
-
-To strengthen my SystemVerilog fundamentals and develop practical skills in Design Verification.
+- GitHub
 
 ---
 
-**Author:** Tirth Bavaliya
+**Learning Every Day | Practicing Every Day 🚀**
