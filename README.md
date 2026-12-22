@@ -1,6 +1,5 @@
 # SystemVerilog-Practice
 SystemVerilog practice codes covering fundamental concepts, OOP, constraints, assertions, functional coverage, and testbench development.
-# SystemVerilog Practice
 
 This repository contains my SystemVerilog learning and practice codes as part of my journey in VLSI Design and Verification.
 
